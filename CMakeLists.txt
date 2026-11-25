@@ -22,6 +22,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core)
 add_library(istar-acdata STATIC
     src/acdata/cars.cpp
     src/acdata/cars.h
+    src/acdata/evo.h
     src/acdata/names.cpp
     src/acdata/names.h
     src/acdata/pages.h
