@@ -3,4 +3,6 @@ cmake-build-*/
 .cache/
 .idea/
 .commit-msg
+captures/
+__pycache__/
 .claude/settings.local.json

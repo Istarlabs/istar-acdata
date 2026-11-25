@@ -65,6 +65,17 @@ The games run in Proton, and their shared memory stays inside Wine. A bridge in 
 [simshmbridge](https://github.com/Spacefreak18/simshmbridge) maps `acpmf_physics`, `acpmf_graphics` and `acpmf_static`
 to `/dev/shm/acpmf_*` (2048 bytes each; the library reads what it needs and ignores the rest).
 
+`Scripts/capture.py` (plain Python, no dependencies) sets this up and records what the game shares:
+
+```bash
+python3 Scripts/capture.py setup            # finds the game, its prefix, broadcasting.json; prints the bridge steps
+python3 Scripts/capture.py shm              # records /dev/shm/acpmf_* while driving
+python3 Scripts/capture.py broadcast        # registers with ACC's broadcasting API and records what it sends
+python3 Scripts/capture.py --read captures/FILE
+```
+
+Captures go to `captures/` (not committed). `python3 Scripts/capture.test.py` checks the script without the game.
+
 ## Building on its own
 
 ```bash
