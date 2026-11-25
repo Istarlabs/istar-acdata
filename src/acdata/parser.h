@@ -12,12 +12,23 @@
 
 namespace AcData
 {
-    /// Why the bytes are not a page: there are fewer than the game writes. More is fine - a bridge maps a page as a
-    /// larger file (simshmbridge: 2048 bytes) and leaves the rest zero.
+    /// Why the bytes are not what was asked for. An application that translates its messages switches over the kind;
+    /// message() is the English text.
     struct ParseError
     {
-        /// What the page needs and what there was.
+        enum class Kind
+        {
+            /// A page with fewer bytes than the game writes. More is fine - a bridge maps a page as a larger file
+            /// (simshmbridge: 2048 bytes) and leaves the rest zero.
+            TooShort,
+            /// A UDP datagram of a size none of the game's replies has.
+            UnknownSize,
+        };
+
+        Kind kind = Kind::TooShort;
+        /// TooShort: what the page needs. UnknownSize: 0.
         qsizetype expected = 0;
+        /// The size there was.
         qsizetype actual = 0;
 
         [[nodiscard]] QString message() const;

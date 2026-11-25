@@ -27,6 +27,8 @@ add_library(istar-acdata STATIC
     src/acdata/pages.h
     src/acdata/parser.cpp
     src/acdata/parser.h
+    src/acdata/remotetelemetry.cpp
+    src/acdata/remotetelemetry.h
 )
 add_library(IstarAcData::AcData ALIAS istar-acdata)
 

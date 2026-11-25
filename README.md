@@ -3,9 +3,11 @@
 A Qt 6 library that reads the shared memory of **Assetto Corsa** and **Assetto Corsa Competizione**: the three pages
 the games write while they run - physics (pedals, rpm, gear, tyres, force feedback, the FFB vibrations), graphics
 (timing, session, flags, the car's electronics) and static (car, track, max rpm) - as plain structs, with the names of
-the games' numbers in English and ACC's car table (max steering angle and max rpm per car).
+the games' numbers in English and ACC's car table (max steering angle and max rpm per car). For Assetto Corsa it also
+reads the UDP remote telemetry (port 9996), which needs no bridge under Linux.
 
-It parses the bytes of a page. It does not open or map anything (the application owns that) and it only reads.
+It parses bytes. It does not open, map or send anything (the application owns that); the only thing it writes is the
+12-byte request the UDP protocol starts with.
 
 ## Using it
 
@@ -59,6 +61,35 @@ Which game is running is the application's to know (the process, or the user's c
 games differ (`parseAccGraphics`, `parseAcGraphics`), and Assetto Corsa writes only the first part of the physics and
 static pages.
 
+## Assetto Corsa over UDP
+
+Assetto Corsa (not ACC) also answers on UDP port 9996, with less than the shared memory but without any bridge:
+
+```cpp
+#include "acdata/remotetelemetry.h"
+
+QUdpSocket socket;
+socket.writeDatagram(handshaker(Operation::Handshake), QHostAddress::LocalHost, RemoteTelemetryPort);
+// The game answers with a HandshakerResponse (car, driver, track); then subscribe:
+socket.writeDatagram(handshaker(Operation::SubscribeUpdate), QHostAddress::LocalHost, RemoteTelemetryPort);
+
+// For every datagram that arrives:
+const auto reply = parseRemoteTelemetry(datagram);
+
+if (const auto* car = reply ? std::get_if<RtCarInfo>(&*reply) : nullptr)
+{
+    qInfo() << car->speedKmh << "km/h, rpm" << car->engineRpm;
+}
+
+// When done:
+socket.writeDatagram(handshaker(Operation::Dismiss), QHostAddress::LocalHost, RemoteTelemetryPort);
+```
+
+`Operation::SubscribeSpot` sends an `RtLap` of every car at the end of its lap instead. The layout follows the
+community "AC Remote Telemetry Documentation" (no official one exists), cross-checked against
+[rickwest/ac-remote-telemetry-client](https://github.com/rickwest/ac-remote-telemetry-client) and
+[Egocentrix/AC-UDP-Connection](https://github.com/Egocentrix/AC-UDP-Connection).
+
 ## Under Linux
 
 The games run in Proton, and their shared memory stays inside Wine. A bridge in the same Wine prefix makes it a file:
@@ -93,8 +124,7 @@ acc_shared_memory_rs and [simapi](https://github.com/Spacefreak18/simapi). Where
 `src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) will describe every
 page field by field. **Nothing has been checked against the running games yet.**
 
-Not covered: Assetto Corsa's UDP remote telemetry (port 9996), ACC's UDP broadcasting API, and Assetto Corsa EVO
-(`acevo_pmf_*`, a layout of its own).
+Not covered yet: ACC's UDP broadcasting API and Assetto Corsa EVO (`acevo_pmf_*`, a layout of its own).
 
 ## Licence
 

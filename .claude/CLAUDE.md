@@ -3,7 +3,8 @@
 istar-acdata reads what **Assetto Corsa** and **Assetto Corsa Competizione** share: the three shared memory pages
 (`acpmf_physics`, `acpmf_graphics`, `acpmf_static`) the games write while they run. It is a Qt 6 Core library under
 LGPL-3.0-or-later; applications (istar-wheelstar first) add it as a git submodule with `add_subdirectory()`. It parses
-the bytes of a page - it does not open or map anything, that stays in the application - and it only reads.
+bytes - it does not open, map or send anything, that stays in the application - and the only thing it writes is the
+12-byte handshaker of Assetto Corsa's UDP remote telemetry (`remotetelemetry.h`, port 9996).
 
 It is the sibling of istar-f1data (what F1 2018 sends over UDP) and istar-truckdata (what the truck games keep on disk).
 Under Linux the games run in Proton, and the pages appear as `/dev/shm/acpmf_*` only with a bridge in the game's Wine
@@ -33,5 +34,5 @@ project. Claude Code asks once per project whether these files outside the repos
 - **The layout is documented in this repository's GitHub wiki, not in the tree**, field by field, with what it was
   checked against and what is only assumed. The repository is public: nothing private goes into the code, the docs or
   the wiki (no paths of this machine, no homelab names).
-- Nothing application-specific: no mapping, no polling, no statistics.
+- Nothing application-specific: no mapping, no sockets, no polling, no statistics.
 - clang-tidy is clean (`python3 Scripts/cpp.py tidy`); a `NOLINT` names its check and says why.
