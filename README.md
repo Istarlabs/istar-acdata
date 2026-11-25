@@ -1,0 +1,95 @@
+# istar-acdata
+
+A Qt 6 library that reads the shared memory of **Assetto Corsa** and **Assetto Corsa Competizione**: the three pages
+the games write while they run - physics (pedals, rpm, gear, tyres, force feedback, the FFB vibrations), graphics
+(timing, session, flags, the car's electronics) and static (car, track, max rpm) - as plain structs, with the names of
+the games' numbers in English and ACC's car table (max steering angle and max rpm per car).
+
+It parses the bytes of a page. It does not open or map anything (the application owns that) and it only reads.
+
+## Using it
+
+As a git submodule, added with CMake:
+
+```bash
+git submodule add https://github.com/Istarlabs/istar-acdata.git external/istar-acdata
+```
+
+```cmake
+add_subdirectory(external/istar-acdata)
+target_link_libraries(your-app PRIVATE IstarAcData::AcData)
+```
+
+It needs Qt 6.8 or newer (Core only) and a C++23 compiler. Fedora: `sudo dnf install cmake gcc-c++ qt6-qtbase-devel`.
+
+```cpp
+#include "acdata/cars.h"
+#include "acdata/parser.h"
+
+using namespace AcData;
+
+// Under Linux, with a bridge running in the game's Proton prefix (see below).
+QFile file(QStringLiteral("/dev/shm/%1").arg(QLatin1StringView(PhysicsPageName)));
+file.open(QIODevice::ReadOnly);
+const uchar* bytes = file.map(0, file.size());
+
+const auto physics = parsePhysics(QByteArrayView(bytes, file.size()), Game::AssettoCorsaCompetizione);
+
+if (!physics)
+{
+    qWarning() << physics.error().message();
+    return;
+}
+
+qInfo() << physics->speedKmh << "km/h, gear" << physics->gear - 1 << "FFB" << physics->finalFF;
+
+// The static page (read the same way from acpmf_static) says which car it is; the table says how far its wheel turns.
+const auto staticInfo = parseStaticInfo(staticBytes, Game::AssettoCorsaCompetizione);
+
+if (const auto car = staticInfo ? accCar(text(staticInfo->carModel)) : std::nullopt)
+{
+    qInfo() << car->name << car->maxSteeringAngle << "degrees";
+}
+```
+
+`packetId` changes with every update: the same id twice means nothing new. The graphics page's `status` is
+`Status::Live` while the player drives.
+
+Which game is running is the application's to know (the process, or the user's choice): the graphics pages of the two
+games differ (`parseAccGraphics`, `parseAcGraphics`), and Assetto Corsa writes only the first part of the physics and
+static pages.
+
+## Under Linux
+
+The games run in Proton, and their shared memory stays inside Wine. A bridge in the same Wine prefix makes it a file:
+[simshmbridge](https://github.com/Spacefreak18/simshmbridge) maps `acpmf_physics`, `acpmf_graphics` and `acpmf_static`
+to `/dev/shm/acpmf_*` (2048 bytes each; the library reads what it needs and ignores the rest).
+
+## Building on its own
+
+```bash
+cmake -B build && cmake --build build && ctest --test-dir build
+```
+
+The tests are built when the library is the top-level project (`ISTAR_ACDATA_TESTS`), not when an application adds
+it. The `Scripts/` files are the maintainer's shims into a shared tool checkout; plain CMake is all a user needs.
+
+## The format
+
+The layout follows Kunos' "ACC Shared Memory Documentation" (v1.8.12, 2022), cross-checked against
+[mdjarv/assettocorsasharedmemory](https://github.com/mdjarv/assettocorsasharedmemory) (Assetto Corsa),
+acc_shared_memory_rs and [simapi](https://github.com/Spacefreak18/simapi). Where they disagree, the field says so in
+`src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) will describe every
+page field by field. **Nothing has been checked against the running games yet.**
+
+Not covered: Assetto Corsa's UDP remote telemetry (port 9996), ACC's UDP broadcasting API, and Assetto Corsa EVO
+(`acevo_pmf_*`, a layout of its own).
+
+## Licence
+
+LGPL-3.0-or-later (`LICENSES/LGPL-3.0-or-later.txt`, which builds on `LICENSES/GPL-3.0-or-later.txt`): any application
+may use the library, also one under another licence; changes to the library itself stay open.
+
+A sibling of [istar-f1data](https://github.com/Istarlabs/istar-f1data) and
+[istar-truckdata](https://github.com/Istarlabs/istar-truckdata); meant for
+[istar-wheelstar](https://github.com/Istarlabs/istar-wheelstar).
