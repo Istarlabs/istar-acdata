@@ -4,7 +4,8 @@ istar-acdata reads what **Assetto Corsa** and **Assetto Corsa Competizione** sha
 (`acpmf_physics`, `acpmf_graphics`, `acpmf_static`) the games write while they run. It is a Qt 6 Core library under
 LGPL-3.0-or-later; applications (istar-wheelstar first) add it as a git submodule with `add_subdirectory()`. It parses
 bytes - it does not open, map or send anything, that stays in the application - and the only thing it writes is the
-12-byte handshaker of Assetto Corsa's UDP remote telemetry (`remotetelemetry.h`, port 9996).
+12-byte handshaker of Assetto Corsa's UDP remote telemetry (`remotetelemetry.h`, port 9996) and the four requests of
+ACC's broadcasting API (`broadcasting.h`, variable-length messages read field by field, not copied as structs).
 
 It is the sibling of istar-f1data (what F1 2018 sends over UDP) and istar-truckdata (what the truck games keep on disk).
 Under Linux the games run in Proton, and the pages appear as `/dev/shm/acpmf_*` only with a bridge in the game's Wine

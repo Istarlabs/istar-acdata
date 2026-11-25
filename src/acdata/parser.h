@@ -23,10 +23,14 @@ namespace AcData
             TooShort,
             /// A UDP datagram of a size none of the game's replies has.
             UnknownSize,
+            /// A broadcasting message that ends before its last field.
+            CutShort,
+            /// A broadcasting message whose first byte is no message type ACC sends; in expected.
+            UnknownMessageType,
         };
 
         Kind kind = Kind::TooShort;
-        /// TooShort: what the page needs. UnknownSize: 0.
+        /// TooShort: what the page needs. UnknownMessageType: the type byte. Otherwise 0.
         qsizetype expected = 0;
         /// The size there was.
         qsizetype actual = 0;
