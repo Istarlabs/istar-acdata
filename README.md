@@ -91,6 +91,40 @@ community "AC Remote Telemetry Documentation" (no official one exists), cross-ch
 [rickwest/ac-remote-telemetry-client](https://github.com/rickwest/ac-remote-telemetry-client) and
 [Egocentrix/AC-UDP-Connection](https://github.com/Egocentrix/AC-UDP-Connection).
 
+## ACC's broadcasting API
+
+ACC sends the session, every car's position, laps and lap times, and events such as a completed lap over UDP to an
+application that registers (`broadcasting.h`, protocol version 4). The port and the passwords are the player's, in
+`Documents/Assetto Corsa Competizione/Config/broadcasting.json`:
+
+```cpp
+#include "acdata/broadcasting.h"
+
+using namespace AcData::Broadcasting;
+
+socket.writeDatagram(registerApplication(u"My app", connectionPassword, 250, commandPassword), accHost, DefaultPort);
+
+// For every datagram that arrives:
+const auto message = parseMessage(datagram);
+
+if (const auto* result = message ? std::get_if<RegistrationResult>(&*message) : nullptr)
+{
+    socket.writeDatagram(requestEntryList(result->connectionId), accHost, DefaultPort);
+}
+else if (const auto* car = message ? std::get_if<RealtimeCarUpdate>(&*message) : nullptr)
+{
+    qInfo() << "car" << car->carIndex << "P" << car->position << car->lastLap.lapTimeMs << "ms";
+}
+
+// When done:
+socket.writeDatagram(unregisterApplication(connectionId), accHost, DefaultPort);
+```
+
+The layout follows Kunos' ksBroadcastingNetwork SDK (in the game's `sdk/broadcasting`), cross-checked against
+[prule/acc-messages](https://github.com/prule/acc-messages)' Kaitai description and
+[toonknapen/accbroadcastingsdk](https://github.com/toonknapen/accbroadcastingsdk). The camera, HUD and replay
+commands are not covered.
+
 ## Assetto Corsa EVO
 
 EVO (from version 0.6) writes `acevo_pmf_physics`, `acevo_pmf_graphics` and `acevo_pmf_static`. The physics page is
@@ -134,8 +168,6 @@ The layout follows Kunos' "ACC Shared Memory Documentation" (v1.8.12, 2022), cro
 acc_shared_memory_rs and [simapi](https://github.com/Spacefreak18/simapi). Where they disagree, the field says so in
 `src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) will describe every
 page field by field. **Nothing has been checked against the running games yet.**
-
-Not covered yet: ACC's UDP broadcasting API.
 
 ## Licence
 

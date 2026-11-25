@@ -41,6 +41,10 @@ namespace AcData
                 return QStringLiteral("The page has %1 bytes; it needs at least %2.").arg(actual).arg(expected);
             case Kind::UnknownSize:
                 return QStringLiteral("No reply of Assetto Corsa's remote telemetry has %1 bytes.").arg(actual);
+            case Kind::CutShort:
+                return QStringLiteral("The broadcasting message ends early, after %1 bytes.").arg(actual);
+            case Kind::UnknownMessageType:
+                return QStringLiteral("ACC sends no broadcasting message of type %1.").arg(expected);
         }
 
         return {};
