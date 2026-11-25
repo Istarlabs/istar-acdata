@@ -6,6 +6,8 @@ env_prefix = "ACDATA"
 [cpp]
 build_dir = "build"
 build_type = "RelWithDebInfo"
+# The structs are copied from raw bytes and EVO's are packed: UBSan is what catches a misaligned read.
+sanitize = true
 
 # Applications of any licence may use it; changes to the library itself stay open.
 [spdx]

@@ -37,7 +37,8 @@ namespace AcData
     /// The physics page. For Assetto Corsa only its part is read (AcPhysicsSize); the ACC fields after it stay zero.
     std::expected<Physics, ParseError> parsePhysics(QByteArrayView page, Game game);
 
-    /// The static page. For Assetto Corsa only its part is read (AcStaticInfoSize); the ACC fields after it stay zero.
+    /// The static page of Assetto Corsa or ACC. For Assetto Corsa only its part is read (AcStaticInfoSize); the ACC
+    /// fields after it stay zero. EVO's static page has a layout of its own: parseEvoStaticInfo() in evo.h.
     std::expected<StaticInfo, ParseError> parseStaticInfo(QByteArrayView page, Game game);
 
     /// The graphics page of ACC.

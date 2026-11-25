@@ -3,6 +3,8 @@
 
 #include "acdata/parser.h"
 
+#include "acdata/evo.h"
+
 #include <cstring>
 #include <type_traits>
 
@@ -62,5 +64,15 @@ namespace AcData
     std::expected<AcGraphics, ParseError> parseAcGraphics(QByteArrayView page)
     {
         return copyPage<AcGraphics>(page);
+    }
+
+    std::expected<EvoGraphics, ParseError> parseEvoGraphics(QByteArrayView page)
+    {
+        return copyPage<EvoGraphics>(page);
+    }
+
+    std::expected<EvoStaticInfo, ParseError> parseEvoStaticInfo(QByteArrayView page)
+    {
+        return copyPage<EvoStaticInfo>(page);
     }
 } // namespace AcData

@@ -31,6 +31,8 @@ namespace AcData
         AssettoCorsa,
         /// Assetto Corsa Competizione.
         AssettoCorsaCompetizione,
+        /// Assetto Corsa EVO: its own page names and graphics and static pages (evo.h), ACC's physics layout.
+        AssettoCorsaEvo,
     };
 
     enum class Status : qint32
@@ -149,10 +151,28 @@ namespace AcData
         return QString::fromUtf16(field.data(), length);
     }
 
+    /// A text field of single bytes (EVO's char), ending at the first zero. Read as UTF-8, which ASCII is.
+    template <std::size_t Length>
+    using ByteText = std::array<char, Length>;
+
+    template <std::size_t Length>
+    [[nodiscard]] QString text(const ByteText<Length>& field)
+    {
+        qsizetype length = 0;
+
+        while (length < static_cast<qsizetype>(Length) && field[static_cast<std::size_t>(length)] != '\0')
+        {
+            ++length;
+        }
+
+        return QString::fromUtf8(field.data(), length);
+    }
+
     /// SPageFilePhysics: the player's car, updated at every graphics step.
     ///
     /// Assetto Corsa fills the fields up to localVelocity (its version 1.12 layout); what follows is ACC's. Fields
-    /// marked "AC only" are written by Assetto Corsa and stay zero in ACC.
+    /// marked "AC only" are written by Assetto Corsa and stay zero in ACC. Assetto Corsa EVO writes the same 800 bytes
+    /// with three fields used differently, marked "EVO".
     struct Physics
     {
         qint32 packetId = 0;
@@ -160,7 +180,7 @@ namespace AcData
         float gas = 0;
         /// 0 to 1.
         float brake = 0;
-        /// Kilograms, says the PDF.
+        /// Kilograms, says the PDF. EVO: litres.
         float fuel = 0;
         /// 0 reverse, 1 neutral, 2 first gear, as the community readers have it; the PDF does not say.
         qint32 gear = 0;
@@ -255,6 +275,7 @@ namespace AcData
         /// AC only.
         qint32 p2pStatus = 0;
         /// A float in the PDF and in simapi; acc_shared_memory_rs reads an int. Unchecked against the game.
+        /// EVO: an int - read it with evoCurrentMaxRpm() (evo.h).
         float currentMaxRpm = 0;
         /// Not filled by ACC.
         Wheels mz{};
@@ -269,6 +290,7 @@ namespace AcData
         Wheels suspensionDamage{};
         Wheels tyreTemp{};
         float waterTemp = 0;
+        /// EVO: the braking torque per wheel, Nm.
         Wheels brakePressure{};
         qint32 frontBrakeCompound = 0;
         qint32 rearBrakeCompound = 0;
@@ -280,6 +302,7 @@ namespace AcData
         /// The vibrations ACC sends to the force feedback, meant for motion rigs and shakers.
         float kerbVibration = 0;
         float slipVibrations = 0;
+        /// EVO: the road texture's vibrations.
         float gVibrations = 0;
         float absVibrations = 0;
     };

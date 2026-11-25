@@ -30,6 +30,9 @@ project. Claude Code asks once per project whether these files outside the repos
   layouts it was cross-checked against (mdjarv/assettocorsasharedmemory for AC, MIT; acc_shared_memory_rs, MIT/Apache;
   simapi). Where they disagree, the code follows the PDF and the disagreement is written down at the field.
   acr_telemetry is PolyForm Noncommercial: nothing is taken from it.
+- **EVO (`evo.h`) packs to 4 bytes and has 8-byte integers**, so its structs sit under `#pragma pack(push, 4)`. A
+  nested type with an 8-byte member must be declared under the pragma too (`EvoCarId`), and a packed `quint64` is read
+  by value, never bound to a reference - UBSan (`cpp.py verify --sanitize`) catches both.
 - **Enum numbers are the game's**, never renumbered. A value the library has no name for is kept as the number.
 - **The layout is documented in this repository's GitHub wiki, not in the tree**, field by field, with what it was
   checked against and what is only assumed. The repository is public: nothing private goes into the code, the docs or

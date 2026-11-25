@@ -24,9 +24,108 @@ namespace AcData
                 return QStringLiteral("Assetto Corsa");
             case Game::AssettoCorsaCompetizione:
                 return QStringLiteral("Assetto Corsa Competizione");
+            case Game::AssettoCorsaEvo:
+                return QStringLiteral("Assetto Corsa EVO");
         }
 
         return unnamed(game);
+    }
+
+    QString evoSessionTypeName(EvoSessionType session)
+    {
+        switch (session)
+        {
+            case EvoSessionType::Unknown:
+                return QStringLiteral("Unknown");
+            case EvoSessionType::TimeAttack:
+                return QStringLiteral("Time attack");
+            case EvoSessionType::Race:
+                return QStringLiteral("Race");
+            case EvoSessionType::HotStint:
+                return QStringLiteral("Hot stint");
+            case EvoSessionType::Cruise:
+                return QStringLiteral("Cruise");
+        }
+
+        return unnamed(session);
+    }
+
+    QString evoFlagName(EvoFlagType flag)
+    {
+        switch (flag)
+        {
+            case EvoFlagType::None:
+                return QStringLiteral("No flag");
+            case EvoFlagType::White:
+                return QStringLiteral("White");
+            case EvoFlagType::Green:
+                return QStringLiteral("Green");
+            case EvoFlagType::Red:
+                return QStringLiteral("Red");
+            case EvoFlagType::Blue:
+                return QStringLiteral("Blue");
+            case EvoFlagType::Yellow:
+                return QStringLiteral("Yellow");
+            case EvoFlagType::Black:
+                return QStringLiteral("Black");
+            case EvoFlagType::BlackWhite:
+                return QStringLiteral("Black and white");
+            case EvoFlagType::Checkered:
+                return QStringLiteral("Checkered");
+            case EvoFlagType::OrangeCircle:
+                return QStringLiteral("Black with orange circle");
+            case EvoFlagType::RedYellowStripes:
+                return QStringLiteral("Red and yellow stripes");
+        }
+
+        return unnamed(flag);
+    }
+
+    QString carLocationName(EvoCarLocation location)
+    {
+        switch (location)
+        {
+            case EvoCarLocation::Unassigned:
+                return QStringLiteral("Unassigned");
+            case EvoCarLocation::Pitlane:
+                return QStringLiteral("Pit lane");
+            case EvoCarLocation::PitEntry:
+                return QStringLiteral("Pit entry");
+            case EvoCarLocation::PitExit:
+                return QStringLiteral("Pit exit");
+            case EvoCarLocation::Track:
+                return QStringLiteral("Track");
+        }
+
+        return unnamed(location);
+    }
+
+    QString engineTypeName(EvoEngineType engine)
+    {
+        switch (engine)
+        {
+            case EvoEngineType::InternalCombustion:
+                return QStringLiteral("Internal combustion");
+            case EvoEngineType::ElectricMotor:
+                return QStringLiteral("Electric motor");
+        }
+
+        return unnamed(engine);
+    }
+
+    QString startingGripName(EvoStartingGrip grip)
+    {
+        switch (grip)
+        {
+            case EvoStartingGrip::Green:
+                return QStringLiteral("Green");
+            case EvoStartingGrip::Fast:
+                return QStringLiteral("Fast");
+            case EvoStartingGrip::Optimum:
+                return QStringLiteral("Optimum");
+        }
+
+        return unnamed(grip);
     }
 
     QString statusName(Status status)

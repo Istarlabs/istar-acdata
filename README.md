@@ -1,6 +1,7 @@
 # istar-acdata
 
-A Qt 6 library that reads the shared memory of **Assetto Corsa** and **Assetto Corsa Competizione**: the three pages
+A Qt 6 library that reads the shared memory of **Assetto Corsa**, **Assetto Corsa Competizione** and **Assetto Corsa
+EVO**: the three pages
 the games write while they run - physics (pedals, rpm, gear, tyres, force feedback, the FFB vibrations), graphics
 (timing, session, flags, the car's electronics) and static (car, track, max rpm) - as plain structs, with the names of
 the games' numbers in English and ACC's car table (max steering angle and max rpm per car). For Assetto Corsa it also
@@ -90,6 +91,16 @@ community "AC Remote Telemetry Documentation" (no official one exists), cross-ch
 [rickwest/ac-remote-telemetry-client](https://github.com/rickwest/ac-remote-telemetry-client) and
 [Egocentrix/AC-UDP-Connection](https://github.com/Egocentrix/AC-UDP-Connection).
 
+## Assetto Corsa EVO
+
+EVO (from version 0.6) writes `acevo_pmf_physics`, `acevo_pmf_graphics` and `acevo_pmf_static`. The physics page is
+ACC's layout (`parsePhysics(page, Game::AssettoCorsaEvo)`; three fields mean something else, see `Physics`), the other
+two are EVO's own (`evo.h`: `parseEvoGraphics`, `parseEvoStaticInfo`) - among them the steering wheel's rotation in
+degrees, the shift-light hints and the FFB strength. Kunos' own documentation could not be read for this library; the
+layout follows [dSyncro/acevo-shared-memory](https://github.com/dSyncro/acevo-shared-memory) (MIT), cross-checked
+against [live-telemetry-evo](https://github.com/albertowd/live-telemetry-evo) and
+[py-acevo](https://github.com/ooocheckitout/py-acevo). The game is in early access, so the layout may still change.
+
 ## Under Linux
 
 The games run in Proton, and their shared memory stays inside Wine. A bridge in the same Wine prefix makes it a file:
@@ -113,7 +124,7 @@ acc_shared_memory_rs and [simapi](https://github.com/Spacefreak18/simapi). Where
 `src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) will describe every
 page field by field. **Nothing has been checked against the running games yet.**
 
-Not covered yet: ACC's UDP broadcasting API and Assetto Corsa EVO (`acevo_pmf_*`, a layout of its own).
+Not covered yet: ACC's UDP broadcasting API.
 
 ## Licence
 
