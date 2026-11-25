@@ -19,7 +19,9 @@ namespace AcData
 
             if (page.size() < static_cast<qsizetype>(size))
             {
-                return std::unexpected(ParseError{.expected = static_cast<qsizetype>(size), .actual = page.size()});
+                return std::unexpected(ParseError{.kind = ParseError::Kind::TooShort,
+                                                  .expected = static_cast<qsizetype>(size),
+                                                  .actual = page.size()});
             }
 
             T value;
@@ -31,7 +33,15 @@ namespace AcData
 
     QString ParseError::message() const
     {
-        return QStringLiteral("The page has %1 bytes; it needs at least %2.").arg(actual).arg(expected);
+        switch (kind)
+        {
+            case Kind::TooShort:
+                return QStringLiteral("The page has %1 bytes; it needs at least %2.").arg(actual).arg(expected);
+            case Kind::UnknownSize:
+                return QStringLiteral("No reply of Assetto Corsa's remote telemetry has %1 bytes.").arg(actual);
+        }
+
+        return {};
     }
 
     std::expected<Physics, ParseError> parsePhysics(QByteArrayView page, Game game)
