@@ -19,6 +19,12 @@ endif()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core)
 
+# Istar::ByteReader: https://github.com/Istarlabs/istar-common. An application that uses it as well has added it
+# already.
+if(NOT TARGET Istar::Core)
+    add_subdirectory(external/istar-common)
+endif()
+
 add_library(istar-acdata STATIC
     src/acdata/broadcasting.cpp
     src/acdata/broadcasting.h
@@ -38,7 +44,7 @@ add_library(IstarAcData::AcData ALIAS istar-acdata)
 # std::expected
 target_compile_features(istar-acdata PUBLIC cxx_std_23)
 target_include_directories(istar-acdata PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(istar-acdata PUBLIC Qt6::Core)
+target_link_libraries(istar-acdata PUBLIC Qt6::Core PRIVATE Istar::Core)
 # Linked into a shared library or a position-independent executable as well.
 set_target_properties(istar-acdata PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
