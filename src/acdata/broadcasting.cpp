@@ -3,12 +3,13 @@
 
 #include "acdata/broadcasting.h"
 
+#include <istar/core/bytereader.h>
+
 #include <QDataStream>
 #include <QIODevice>
 
 #include <limits>
 #include <optional>
-#include <type_traits>
 #include <utility>
 
 namespace AcData::Broadcasting
@@ -34,94 +35,51 @@ namespace AcData::Broadcasting
             RequestTrackData = 11,
         };
 
-        /// Little-endian reads that may run past the end; ok() says afterwards whether every one of them was there.
-        class Reader
+        /// The messages are read with Istar::ByteReader, whose reads may run past the end: ok() says afterwards
+        /// whether every one of them was there.
+        using Istar::ByteReader;
+
+        /// A 16-bit length, then that many UTF-8 bytes.
+        QString readText(ByteReader& reader)
         {
-        public:
-            explicit Reader(const QByteArray& data) : m_stream(data)
+            return reader.readPrefixedUtf8<quint16>();
+        }
+
+        Lap readLap(ByteReader& reader)
+        {
+            Lap lap;
+            lap.lapTimeMs = reader.read<qint32>();
+            lap.carIndex = reader.read<quint16>();
+            lap.driverIndex = reader.read<quint16>();
+
+            const auto splitCount = reader.read<quint8>();
+
+            for (quint8 split = 0; split < splitCount && reader.ok(); ++split)
             {
-                m_stream.setByteOrder(QDataStream::LittleEndian);
-                m_stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
+                lap.splits.append(reader.read<qint32>());
             }
 
-            template <typename T>
-            T read()
-            {
-                T value{};
-                m_stream >> value;
+            lap.isInvalid = reader.readBool();
+            lap.isValidForBest = reader.readBool();
+            lap.isOutlap = reader.readBool();
+            lap.isInlap = reader.readBool();
 
-                return value;
-            }
+            return lap;
+        }
 
-            template <typename Enum>
-            Enum readEnum()
-            {
-                return static_cast<Enum>(read<std::underlying_type_t<Enum>>());
-            }
-
-            bool readFlag()
-            {
-                return read<quint8>() != 0;
-            }
-
-            /// A 16-bit length, then that many UTF-8 bytes.
-            QString readText()
-            {
-                const auto length = read<quint16>();
-                QByteArray bytes(length, '\0');
-
-                if (m_stream.readRawData(bytes.data(), length) != length)
-                {
-                    m_stream.setStatus(QDataStream::ReadPastEnd);
-                }
-
-                return QString::fromUtf8(bytes);
-            }
-
-            Lap readLap()
-            {
-                Lap lap;
-                lap.lapTimeMs = read<qint32>();
-                lap.carIndex = read<quint16>();
-                lap.driverIndex = read<quint16>();
-
-                const auto splitCount = read<quint8>();
-
-                for (quint8 split = 0; split < splitCount && ok(); ++split)
-                {
-                    lap.splits.append(read<qint32>());
-                }
-
-                lap.isInvalid = readFlag();
-                lap.isValidForBest = readFlag();
-                lap.isOutlap = readFlag();
-                lap.isInlap = readFlag();
-
-                return lap;
-            }
-
-            [[nodiscard]] bool ok() const
-            {
-                return m_stream.status() == QDataStream::Ok;
-            }
-
-        private:
-            QDataStream m_stream;
-        };
-
-        RegistrationResult readRegistrationResult(Reader& reader)
+        RegistrationResult readRegistrationResult(ByteReader& reader)
         {
             RegistrationResult result;
             result.connectionId = reader.read<qint32>();
-            result.success = reader.readFlag();
+            result.success = reader.readBool();
             // The SDK reads this byte as "commands accepted": 0 means read-only.
-            result.readOnly = !reader.readFlag();
-            result.errorMessage = reader.readText();
+            result.readOnly = !reader.readBool();
+            result.errorMessage = readText(reader);
 
             return result;
         }
 
-        RealtimeUpdate readRealtimeUpdate(Reader& reader)
+        RealtimeUpdate readRealtimeUpdate(ByteReader& reader)
         {
             RealtimeUpdate update;
             update.eventIndex = reader.read<quint16>();
@@ -131,10 +89,10 @@ namespace AcData::Broadcasting
             update.sessionTime = reader.read<float>();
             update.sessionEndTime = reader.read<float>();
             update.focusedCarIndex = reader.read<qint32>();
-            update.activeCameraSet = reader.readText();
-            update.activeCamera = reader.readText();
-            update.currentHudPage = reader.readText();
-            update.isReplayPlaying = reader.readFlag();
+            update.activeCameraSet = readText(reader);
+            update.activeCamera = readText(reader);
+            update.currentHudPage = readText(reader);
+            update.isReplayPlaying = reader.readBool();
 
             if (update.isReplayPlaying)
             {
@@ -148,12 +106,12 @@ namespace AcData::Broadcasting
             update.clouds = reader.read<quint8>();
             update.rainLevel = reader.read<quint8>();
             update.wetness = reader.read<quint8>();
-            update.bestSessionLap = reader.readLap();
+            update.bestSessionLap = readLap(reader);
 
             return update;
         }
 
-        RealtimeCarUpdate readRealtimeCarUpdate(Reader& reader)
+        RealtimeCarUpdate readRealtimeCarUpdate(ByteReader& reader)
         {
             RealtimeCarUpdate update;
             update.carIndex = reader.read<quint16>();
@@ -171,14 +129,14 @@ namespace AcData::Broadcasting
             update.splinePosition = reader.read<float>();
             update.laps = reader.read<quint16>();
             update.delta = reader.read<qint32>();
-            update.bestSessionLap = reader.readLap();
-            update.lastLap = reader.readLap();
-            update.currentLap = reader.readLap();
+            update.bestSessionLap = readLap(reader);
+            update.lastLap = readLap(reader);
+            update.currentLap = readLap(reader);
 
             return update;
         }
 
-        EntryList readEntryList(Reader& reader)
+        EntryList readEntryList(ByteReader& reader)
         {
             EntryList list;
             list.connectionId = reader.read<qint32>();
@@ -193,12 +151,12 @@ namespace AcData::Broadcasting
             return list;
         }
 
-        EntryListCar readEntryListCar(Reader& reader)
+        EntryListCar readEntryListCar(ByteReader& reader)
         {
             EntryListCar car;
             car.carIndex = reader.read<quint16>();
             car.carModelType = reader.read<quint8>();
-            car.teamName = reader.readText();
+            car.teamName = readText(reader);
             car.raceNumber = reader.read<qint32>();
             car.cupCategory = reader.readEnum<CupCategory>();
             car.currentDriverIndex = reader.read<qint8>();
@@ -209,9 +167,9 @@ namespace AcData::Broadcasting
             for (quint8 index = 0; index < driverCount && reader.ok(); ++index)
             {
                 Driver driver;
-                driver.firstName = reader.readText();
-                driver.lastName = reader.readText();
-                driver.shortName = reader.readText();
+                driver.firstName = readText(reader);
+                driver.lastName = readText(reader);
+                driver.shortName = readText(reader);
                 driver.category = reader.readEnum<DriverCategory>();
                 driver.nationality = reader.read<quint16>();
                 car.drivers.append(driver);
@@ -220,29 +178,29 @@ namespace AcData::Broadcasting
             return car;
         }
 
-        TrackData readTrackData(Reader& reader)
+        TrackData readTrackData(ByteReader& reader)
         {
             TrackData track;
             track.connectionId = reader.read<qint32>();
-            track.trackName = reader.readText();
+            track.trackName = readText(reader);
             track.trackId = reader.read<qint32>();
             track.trackMeters = reader.read<qint32>();
 
             return track;
         }
 
-        BroadcastingEvent readBroadcastingEvent(Reader& reader)
+        BroadcastingEvent readBroadcastingEvent(ByteReader& reader)
         {
             BroadcastingEvent event;
             event.type = reader.readEnum<EventType>();
-            event.message = reader.readText();
+            event.message = readText(reader);
             event.timeMs = reader.read<qint32>();
             event.carIndex = reader.read<qint32>();
 
             return event;
         }
 
-        std::optional<Message> readBody(InboundType type, Reader& reader)
+        std::optional<Message> readBody(InboundType type, ByteReader& reader)
         {
             switch (type)
             {
@@ -307,7 +265,7 @@ namespace AcData::Broadcasting
     std::expected<Message, ParseError> parseMessage(QByteArrayView datagram)
     {
         const QByteArray data = datagram.toByteArray();
-        Reader reader(data);
+        ByteReader reader(data);
         const auto typeByte = reader.read<quint8>();
 
         if (!reader.ok())
