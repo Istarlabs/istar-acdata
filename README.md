@@ -166,8 +166,9 @@ it. The `Scripts/` files are the maintainer's shims into a shared tool checkout;
 The layout follows Kunos' "ACC Shared Memory Documentation" (v1.8.12, 2022), cross-checked against
 [mdjarv/assettocorsasharedmemory](https://github.com/mdjarv/assettocorsasharedmemory) (Assetto Corsa),
 acc_shared_memory_rs and [simapi](https://github.com/Spacefreak18/simapi). Where they disagree, the field says so in
-`src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) will describe every
-page field by field. **Nothing has been checked against the running games yet.**
+`src/acdata/pages.h`. The [wiki of this repository](https://github.com/Istarlabs/istar-acdata/wiki) describes every
+page field by field. **ACC's pages are checked against a recording of ACC 1.9**; Assetto Corsa, EVO and the two UDP
+interfaces have not been checked against the running games yet.
 
 ## Licence
 
