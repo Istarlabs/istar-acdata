@@ -9,7 +9,6 @@
 #include <QByteArrayView>
 
 #include <array>
-#include <bit>
 #include <expected>
 
 /// Assetto Corsa EVO's shared memory (from version 0.6): acevo_pmf_physics, acevo_pmf_graphics, acevo_pmf_static.
@@ -436,10 +435,4 @@ namespace AcData
 
     /// The static page of Assetto Corsa EVO.
     std::expected<EvoStaticInfo, ParseError> parseEvoStaticInfo(QByteArrayView page);
-
-    /// EVO writes an int where ACC's Physics has the float currentMaxRpm.
-    [[nodiscard]] inline qint32 evoCurrentMaxRpm(const Physics& physics)
-    {
-        return std::bit_cast<qint32>(physics.currentMaxRpm);
-    }
 } // namespace AcData
