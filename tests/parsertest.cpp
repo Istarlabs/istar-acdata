@@ -71,7 +71,7 @@ private Q_SLOTS:
         put(data, 308, -0.25F); // finalFF
         put(data, 364, 0.5F); // clutch
         put(data, 576, 3.0F); // localVelocity.z
-        put(data, 588, 8650.0F); // currentMaxRpm
+        put(data, 588, qint32{8650}); // currentMaxRpm
         put(data, 672, qint32{1}); // tcInAction
         put(data, 784, 0.125F); // kerbVibration
         put(data, 796, 0.875F); // absVibrations
@@ -87,7 +87,7 @@ private Q_SLOTS:
         QCOMPARE(physics->finalFF, -0.25F);
         QCOMPARE(physics->clutch, 0.5F);
         QCOMPARE(physics->localVelocity.z, 3.0F);
-        QCOMPARE(physics->currentMaxRpm, 8650.0F);
+        QCOMPARE(physics->currentMaxRpm, 8650);
         QCOMPARE(physics->tcInAction, 1);
         QCOMPARE(physics->kerbVibration, 0.125F);
         QCOMPARE(physics->absVibrations, 0.875F);
@@ -105,8 +105,8 @@ private Q_SLOTS:
 
         // Whatever lies after Assetto Corsa's part is not read as ACC's fields.
         auto bridged = page();
-        put(bridged, 588, 9000.0F);
-        QCOMPARE(parsePhysics(bridged, Game::AssettoCorsa)->currentMaxRpm, 0.0F);
+        put(bridged, 588, qint32{9000});
+        QCOMPARE(parsePhysics(bridged, Game::AssettoCorsa)->currentMaxRpm, 0);
     }
 
     void readsTheGraphicsOfAcc()

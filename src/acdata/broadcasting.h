@@ -12,7 +12,6 @@
 #include <QStringView>
 
 #include <expected>
-#include <limits>
 #include <variant>
 
 /// ACC's UDP broadcasting API: the application registers with ACC (port and passwords in the player's
@@ -30,8 +29,7 @@ namespace AcData::Broadcasting
     /// The port broadcasting.json usually names; the player can change it there.
     inline constexpr quint16 DefaultPort = 9000;
     inline constexpr quint8 ProtocolVersion = 4;
-    /// A lap or split time that does not exist (yet).
-    inline constexpr qint32 NoTime = std::numeric_limits<qint32>::max();
+    using AcData::NoTime;
 
     /// Not the shared memory's numbers.
     enum class SessionType : quint8

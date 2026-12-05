@@ -12,8 +12,7 @@ setup      Finds the game, its Proton prefix and broadcasting.json, says what is
            and prints the Steam launch option for the shared memory bridge. With --apply it writes the broadcasting
            settings given (the game closed: it reads the file at start).
 shm        Records the shared memory pages under /dev/shm (needs simshmbridge running, see setup) whenever a page's
-           packetId changes, and shows a few fields live - rpm at offset 588 both as int and as float, so the
-           capture settles which one the game writes.
+           packetId changes, and shows a few fields live.
 broadcast  Registers with ACC's broadcasting API, records every datagram it sends, unregisters on Ctrl+C.
 
 Stop recording with Ctrl+C. Both capture files are records, repeated until the end (all little endian):
@@ -190,13 +189,13 @@ def utf16(data: bytes, offset: int, characters: int) -> str:
 
 
 def describe(page: str, data: bytes) -> str:
-    """A few fields at the offsets the library uses, for the live line. Physics 588 is shown both ways on purpose."""
+    """A few fields at the offsets the library uses, for the live line."""
     def field(fmt: str, offset: int):
         return struct.unpack_from(fmt, data, offset)[0] if len(data) >= offset + struct.calcsize(fmt) else None
 
     if page == "physics":
         return (f"gas {field('<f', 4):.2f} brake {field('<f', 8):.2f} gear {field('<i', 16)} rpm {field('<i', 20)} "
-                f"{field('<f', 28):.0f} km/h | @588 int {field('<i', 588)} float {field('<f', 588):.6g}")
+                f"{field('<f', 28):.0f} km/h | currentMaxRpm {field('<i', 588)}")
 
     if page == "graphics":
         return f"status {field('<i', 4)} session {field('<i', 8)} laps {field('<i', 132)} lap {field('<i', 140)} ms"

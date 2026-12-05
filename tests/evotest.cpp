@@ -43,7 +43,7 @@ private Q_SLOTS:
     {
         QByteArray data(800, '\0');
         put(data, 12, 45.5F); // fuel, litres
-        put(data, 588, qint32{8200}); // currentMaxRpm, an int in EVO
+        put(data, 588, qint32{8200}); // currentMaxRpm
         put(data, 716, 900.0F); // brake torque, front left
         put(data, 792, 0.25F); // road vibrations
 
@@ -51,7 +51,7 @@ private Q_SLOTS:
 
         QVERIFY(physics.has_value());
         QCOMPARE(physics->fuel, 45.5F);
-        QCOMPARE(evoCurrentMaxRpm(*physics), 8200);
+        QCOMPARE(physics->currentMaxRpm, 8200);
         QCOMPARE(physics->brakePressure.front(), 900.0F);
         QCOMPARE(physics->gVibrations, 0.25F);
     }

@@ -9,6 +9,7 @@
 #include <array>
 #include <bit>
 #include <cstddef>
+#include <limits>
 
 /// The three shared memory pages Assetto Corsa and Assetto Corsa Competizione write while they run.
 ///
@@ -24,6 +25,10 @@ namespace AcData
     inline constexpr auto PhysicsPageName = "acpmf_physics";
     inline constexpr auto GraphicsPageName = "acpmf_graphics";
     inline constexpr auto StaticPageName = "acpmf_static";
+
+    /// A lap or split time that does not exist (yet): what ACC writes in the millisecond fields, and sends in the
+    /// broadcasting API, before there is one. Its text fields show it as "35791:23:647".
+    inline constexpr qint32 NoTime = std::numeric_limits<qint32>::max();
 
     enum class Game
     {
@@ -182,7 +187,8 @@ namespace AcData
         float brake = 0;
         /// Kilograms, says the PDF. EVO: litres.
         float fuel = 0;
-        /// 0 reverse, 1 neutral, 2 first gear, as the community readers have it; the PDF does not say.
+        /// 0 reverse, 1 neutral, 2 first gear: the PDF does not say; the community readers have it so, and ACC 1.9
+        /// writes 0 while the car moves backwards.
         qint32 gear = 0;
         qint32 rpm = 0;
         /// -1 to 1.
@@ -193,6 +199,7 @@ namespace AcData
         /// G, world coordinates.
         Vec3 accG;
         Wheels wheelSlip{};
+        /// Not filled by ACC.
         Wheels wheelLoad{};
         Wheels wheelPressure{};
         /// rad/s.
@@ -200,7 +207,7 @@ namespace AcData
         Wheels tyreWear{};
         Wheels tyreDirtyLevel{};
         Wheels tyreCoreTemp{};
-        /// Radians.
+        /// Radians. Not filled by ACC.
         Wheels camberRad{};
         Wheels suspensionTravel{};
         float drs = 0;
@@ -209,6 +216,7 @@ namespace AcData
         float heading = 0;
         float pitch = 0;
         float roll = 0;
+        /// Not filled by ACC.
         float cgHeight = 0;
         /// Front, rear, left, right, centre.
         std::array<float, 5> carDamage{};
@@ -221,10 +229,11 @@ namespace AcData
         /// AC only.
         float kersInput = 0;
         qint32 autoshifterOn = 0;
-        /// Front, rear.
+        /// Front, rear. Not filled by ACC.
         std::array<float, 2> rideHeight{};
         float turboBoost = 0;
         float ballast = 0;
+        /// Not filled by ACC.
         float airDensity = 0;
         float airTemp = 0;
         float roadTemp = 0;
@@ -274,9 +283,9 @@ namespace AcData
         qint32 p2pActivation = 0;
         /// AC only.
         qint32 p2pStatus = 0;
-        /// A float in the PDF and in simapi; acc_shared_memory_rs reads an int. Unchecked against the game.
-        /// EVO: an int - read it with evoCurrentMaxRpm() (evo.h).
-        float currentMaxRpm = 0;
+        /// An int, as acc_shared_memory_rs reads it; the PDF and simapi say float. ACC 1.9 writes the static page's
+        /// maxRpm here (8650 for the Huracan GT3 Evo), which as a float would be a denormal. EVO writes an int as well.
+        qint32 currentMaxRpm = 0;
         /// Not filled by ACC.
         Wheels mz{};
         /// Not filled by ACC.
@@ -321,7 +330,9 @@ namespace AcData
         qint32 position = 0;
         /// Milliseconds.
         qint32 iCurrentTime = 0;
+        /// Milliseconds, NoTime before the first lap.
         qint32 iLastTime = 0;
+        /// Milliseconds, NoTime until a valid lap.
         qint32 iBestTime = 0;
         float sessionTimeLeft = 0;
         float distanceTraveled = 0;
@@ -375,6 +386,7 @@ namespace AcData
         Text<15> deltaLapTime{};
         qint32 iDeltaLapTime = 0;
         Text<15> estimatedLapTime{};
+        /// Milliseconds, NoTime without a best lap to estimate from.
         qint32 iEstimatedLapTime = 0;
         qint32 isDeltaPositive = 0;
         qint32 iSplit = 0;
