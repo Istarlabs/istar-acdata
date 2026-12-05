@@ -84,8 +84,20 @@ def find_install(game: str) -> tuple[Path | None, Path | None]:
     return install, prefix
 
 
-def find_proton() -> Path | None:
-    """A Proton to run the bridge with: Experimental if installed, else the highest version found."""
+def find_proton(game: str) -> Path | None:
+    """The Proton the game is set to in Steam (the bridge needs the game's wineserver), else Experimental, else the
+    highest version found."""
+    for root in (Path.home() / ".local/share/Steam", Path.home() / ".steam/steam",
+                 Path.home() / ".var/app/com.valvesoftware.Steam/.local/share/Steam"):
+        config = root / "config/config.vdf"
+        match = config.is_file() and re.search(rf'"{APP_IDS[game]}"\s*{{\s*"name"\s+"([^"]+)"',
+                                               config.read_text(errors="replace"))
+
+        if match:
+            for folder in (root / "compatibilitytools.d", *(library / "steamapps/common" for library in steam_libraries())):
+                if (folder / match[1] / "proton").is_file():
+                    return folder / match[1] / "proton"
+
     protons = [path.parent for library in steam_libraries()
                for path in (library / "steamapps/common").glob("Proton*/proton")]
 
@@ -163,7 +175,7 @@ def setup(arguments) -> int:
         print(f"  make -C {bridge} -f Makefile.ac            # needs mingw-w64-gcc")
 
     print(f"  1. Before the game, in a terminal of its own: {bridge}/assets/acshm   (q to quit)")
-    proton = find_proton()
+    proton = find_proton(game)
     print("  2. Steam > the game > Properties > Launch options (the Proton the game runs with):")
     print(f'     %command% & sleep 5 && "{proton or "/path/to/Proton/proton"}" run {bridge}/assets/acbridge.exe')
     print(f"  3. While driving: ls -l {SHM}/{PREFIXES[game]}*  - then: python3 Scripts/capture.py shm")
